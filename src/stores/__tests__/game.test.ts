@@ -64,3 +64,22 @@ describe('exploreCompleteFor', () => {
     expect(useGameStore().exploreCompleteFor([])).toBe(false)
   })
 })
+
+describe('buildCompleteFor', () => {
+  it('is done when every organ in the loaded body is placed', () => {
+    const s = useGameStore(); s.place('heart'); s.place('skin')
+    expect(s.buildCompleteFor(['heart', 'skin'])).toBe(true)
+  })
+  it('is not done while one is loose', () => {
+    const s = useGameStore(); s.place('heart')
+    expect(s.buildCompleteFor(['heart', 'skin'])).toBe(false)
+  })
+})
+
+describe('seeFinale', () => {
+  it('remembers the finale across reloads', () => {
+    useGameStore().seeFinale()
+    setActivePinia(createPinia())
+    expect(useGameStore().finaleSeen).toBe(true)
+  })
+})

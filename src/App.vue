@@ -2,6 +2,8 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import BodyScene from './three/BodyScene.vue'
 import ExploreLevel from './levels/ExploreLevel.vue'
+import BuildLevel from './levels/BuildLevel.vue'
+import Finale from './levels/Finale.vue'
 import CursorTrail from './ui/CursorTrail.vue'
 import CreditsDialog from './ui/CreditsDialog.vue'
 import MuteButton from './ui/MuteButton.vue'
@@ -25,6 +27,7 @@ const { lastHook } = useAmbientHooks()
 const available = computed(() => ORGAN_IDS.filter((id) => body.meshes.value[id]))
 const discoveredHere = computed(() => game.discovered.filter((id) => available.value.includes(id)).length)
 const exploreDone = computed(() => game.exploreCompleteFor(available.value))
+const buildDone = computed(() => game.buildCompleteFor(available.value))
 
 // Level 1 intro: once, after the first click. If that click opened a card, wait until it closes.
 let gestured = false
@@ -41,19 +44,26 @@ onUnmounted(() => window.removeEventListener('pointerup', firstGesture))
 watch(selected, (id) => { if (!id && gestured) setTimeout(playIntro, 0) })
 
 const start = (level: 2 | 3) => game.setLevel(level)
+/** The body comes alive the first time Level 2 is finished; "Replay" brings it back. */
+const finale = ref(false)
+const onBuilt = () => { if (!game.finaleSeen) finale.value = true }
 </script>
 
 <template>
-  <div class="app">
+  <div class="app" :class="{ 'app--build': game.level === 2, 'app--finale': finale }">
     <BodyScene @ready="ready = true" />
     <CursorTrail />
     <header class="app__header">
       <h1 class="display app__title">Anatomy of an AI agent</h1>
       <LevelStepper v-if="ready" class="app__stepper" :level="game.level" :discovered="discoveredHere" :available="available.length"
-        :explore-done="exploreDone" :build-done="game.buildDone" @start="start" />
+        :explore-done="exploreDone" :build-done="buildDone" @start="start" />
       <MuteButton class="app__mute" />
     </header>
-    <ExploreLevel v-if="ready && !body.error.value" @opened="vitals.read()" />
+    <template v-if="ready && !body.error.value">
+      <ExploreLevel v-if="game.level === 1" @opened="vitals.read()" />
+      <BuildLevel v-else-if="game.level === 2" @complete="onBuilt" @replay="finale = true" />
+      <Finale v-if="finale" @close="finale = false" />
+    </template>
     <VitalsMonitor v-if="ready && !body.error.value" :bpm="body.bpm.value" :context-pct="vitals.gauge.value.pct"
       :compacting="vitals.compacting.value" :last-hook="lastHook" />
     <CreditsDialog />
@@ -68,6 +78,9 @@ const start = (level: 2 | 3) => game.setLevel(level)
 @media (max-width: 1000px) { .app__title { font-size: var(--fs-25); } }
 .app__stepper { grid-column: 2; }
 .app__mute { grid-column: 3; justify-self: end; }
+@media (max-width: 767px) { .app--build :deep(.monitor) { display: none; } }
+/* the monitor stays lit above the dimmed room: its flatline is part of the show */
+.app--finale :deep(.monitor) { z-index: 8; }
 @media (max-width: 720px) {
   .app__header { left: 12px; right: 12px; grid-template-columns: 1fr auto; }
   .app__stepper { grid-column: 1 / -1; grid-row: 2; justify-self: center; }

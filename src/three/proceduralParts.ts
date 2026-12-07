@@ -65,12 +65,12 @@ export function createDnaInset(at: THREE.Vector3, from: THREE.Vector3): THREE.Gr
   const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([start, local]),
     new THREE.LineDashedMaterial({ color: SIGNAL, dashSize: 0.006, gapSize: 0.004, transparent: true, opacity: 0.9 }))
   ;(line.material as THREE.Material).userData.baseOpacity = 0.9
-  line.computeLineDistances(); line.raycast = () => {}
+  line.computeLineDistances(); line.raycast = () => {}; line.name = 'dna-callout'
   g.add(line)
 
   // marker ring where the cell sits on the body
   const mark = new THREE.Mesh(new THREE.TorusGeometry(0.009, 0.0012, 8, 40), new THREE.MeshBasicMaterial({ color: SIGNAL }))
-  mark.position.copy(local); mark.raycast = () => {}
+  mark.position.copy(local); mark.raycast = () => {}; mark.name = 'dna-mark'
   g.add(mark)
 
   const label = textSprite('CELL ×10,000')

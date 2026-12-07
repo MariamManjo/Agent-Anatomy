@@ -40,6 +40,7 @@ export const useGameStore = defineStore('game', {
     /** Explore is done when every organ the loaded body actually has is discovered. */
     exploreCompleteFor: (s) => (available: readonly OrganId[]) => available.length > 0 && available.every((id) => s.discovered.includes(id)),
     buildDone: (s) => s.placed.length === ORGANS.length,
+    buildCompleteFor: (s) => (available: readonly OrganId[]) => available.length > 0 && available.every((id) => s.placed.includes(id)),
   },
   actions: {
     save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.$state)) },
@@ -52,6 +53,7 @@ export const useGameStore = defineStore('game', {
     hit() { this.streak++; this.bestStreak = Math.max(this.bestStreak, this.streak); this.save() },
     miss() { this.streak = 0; this.save() },
     setLevel(n: 1 | 2 | 3) { this.level = n; this.save() },
+    seeFinale() { this.finaleSeen = true; this.save() },
     toggleMute() { this.muted = !this.muted; this.save() },
     reset() { this.$patch(fresh()); this.save() },
   },

@@ -31,10 +31,11 @@ onBeforeRender(({ elapsed }) => {
   const m = body.meshes.value
   if (!body.ready.value) return
   const beat = heartbeat(elapsed, body.bpm.value)
-  m.heart?.scale.setScalar(1 + beat * (reduced ? 0.02 : 0.06))
+  // organs lying loose in the Level 2 tray are dormant: they start moving once placed
+  if (m.heart && !m.heart.userData.dormant) m.heart.scale.setScalar(body.flatline.value ? 1 : 1 + beat * (reduced ? 0.02 : 0.06))
   const swell = lungSwell(body.contextPct.value)
   const br = reduced ? 0 : breath(elapsed)
-  m.lungs?.scale.set(swell + br * 0.04, swell + br * 0.02, swell + br * 0.05)
+  if (m.lungs && !m.lungs.userData.dormant) m.lungs.scale.set(swell + br * 0.04, swell + br * 0.02, swell + br * 0.05)
   if (!reduced) {
     const cells = m.immune?.getObjectByName('immune-cells') as THREE.InstancedMesh | undefined
     if (cells) updateWhiteCells(cells, elapsed)

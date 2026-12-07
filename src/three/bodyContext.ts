@@ -20,6 +20,8 @@ export const body = {
   /** 0..100, drives lung swelling and the monitor */
   contextPct: ref(30),
   bpm: ref(72),
+  /** finale: the heart and the monitor go flat before the body comes alive */
+  flatline: ref(false),
 }
 
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__body = body

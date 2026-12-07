@@ -2,6 +2,7 @@
 // Bedside monitor for the agent: ECG = the loop (think, act, check), context = the lungs.
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { heartbeat } from '../three/vitals'
+import { body } from '../three/bodyContext'
 
 const props = defineProps<{ bpm: number; contextPct: number; compacting: boolean; lastHook?: string | null }>()
 
@@ -9,7 +10,8 @@ const W = 248, H = 64, WINDOW_S = 3
 const canvas = ref<HTMLCanvasElement | null>(null)
 const phase = ref(0)
 const LABELS = ['think', 'act', 'check'] as const
-const label = computed(() => LABELS[phase.value % 3])
+const flat = computed(() => body.flatline.value)
+const label = computed(() => (flat.value ? '—' : LABELS[phase.value % 3]))
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function draw(t: number) {
@@ -20,13 +22,13 @@ function draw(t: number) {
   c.beginPath()
   for (let x = 0; x <= W; x += 2) {
     const s = t - WINDOW_S + (x / W) * WINDOW_S
-    const y = H - 10 - heartbeat(s, props.bpm) * (H - 20)
+    const y = H - 10 - (flat.value ? 0 : heartbeat(s, props.bpm)) * (H - 20)
     x === 0 ? c.moveTo(x, y) : c.lineTo(x, y)
   }
   c.stroke()
   // leading dot
   c.fillStyle = '#E5483A'
-  c.beginPath(); c.arc(W - 2, H - 10 - heartbeat(t, props.bpm) * (H - 20), 2.5, 0, Math.PI * 2); c.fill()
+  c.beginPath(); c.arc(W - 2, H - 10 - (flat.value ? 0 : heartbeat(t, props.bpm)) * (H - 20), 2.5, 0, Math.PI * 2); c.fill()
 }
 
 let raf = 0
@@ -56,7 +58,7 @@ onUnmounted(() => cancelAnimationFrame(raf))
           <span :key="label" class="display monitor__label">{{ label }}</span>
         </Transition>
       </span>
-      <span class="monitor__bpm"><b>{{ bpm }}</b> bpm</span>
+      <span class="monitor__bpm"><b>{{ flat ? '--' : bpm }}</b> bpm</span>
     </header>
     <div class="monitor__ecg">
       <canvas ref="canvas" :style="{ width: W + 'px', height: H + 'px' }" aria-hidden="true" />
