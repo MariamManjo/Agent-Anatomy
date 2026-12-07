@@ -6,6 +6,8 @@
 
 **Learn how an AI coding agent works by taking one apart, putting it back together, and keeping it alive.**
 
+### [▶ Play it in your browser](https://agent-anatomy.manjom.workers.dev)
+
 ![Vue 3](https://img.shields.io/badge/Vue-3.5-42b883?style=flat-square&logo=vuedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![three.js](https://img.shields.io/badge/three.js-r187-000000?style=flat-square&logo=threedotjs&logoColor=white)
@@ -143,6 +145,17 @@ npm run gen:sfx
 ```
 
 The key is read only by these build-time scripts. It never reaches the browser or the built game, and `.env` is ignored by git.
+</details>
+
+<details>
+<summary><strong>Deploy to Cloudflare</strong></summary>
+
+The live site is a Cloudflare Worker serving the static build (see `wrangler.jsonc`):
+
+```bash
+npm run build
+npx wrangler deploy
+```
 </details>
 
 ## Project layout
