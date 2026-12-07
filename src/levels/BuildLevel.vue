@@ -10,7 +10,7 @@ import { body } from '../three/bodyContext'
 import { HOME } from '../three/useCameraFocus'
 import type { SnapResult } from './build/snap'
 
-const emit = defineEmits<{ complete: []; replay: [] }>()
+const emit = defineEmits<{ complete: []; replay: []; next: [] }>()
 const game = useGameStore()
 const audio = useAudio()
 
@@ -62,7 +62,10 @@ onUnmounted(() => clearTimeout(toastTimer))
         <div><dt>Score</dt><dd>{{ game.score }}</dd></div>
         <div><dt>Streak</dt><dd>{{ game.streak }}</dd></div>
       </dl>
-      <button v-if="!loose.length && game.finaleSeen" class="pill pill--primary brief__replay" @click="emit('replay')">Watch it come alive ↺</button>
+      <div v-if="!loose.length && game.finaleSeen" class="brief__done">
+        <button class="pill" @click="emit('replay')">Watch it come alive ↺</button>
+        <button class="pill pill--primary" @click="emit('next')">Start diagnosing →</button>
+      </div>
     </section>
 
     <div v-if="label" class="tag" :style="{ transform: `translate(${pointer.x + 16}px, ${pointer.y + 14}px)` }" aria-hidden="true">
@@ -93,7 +96,7 @@ onUnmounted(() => clearTimeout(toastTimer))
 .brief__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
 .brief__stats dt { font-size: 11px; color: var(--ink-muted); }
 .brief__stats dd { margin: 2px 0 0; font-family: var(--font-mono); font-size: var(--fs-20); color: var(--ink); }
-.brief__replay { margin-top: 14px; }
+.brief__done { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .brief__stats dd span { font-size: var(--fs-13); color: var(--ink-muted); }
 
 .tag { position: fixed; left: 0; top: 0; z-index: 8; pointer-events: none; display: flex; flex-direction: column; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--studio); font-size: var(--fs-13); line-height: 1.25; }

@@ -20,6 +20,7 @@
     "@tresjs/core": "^5.12.0",
     "@tresjs/post-processing": "^3.14.0",
     "gsap": "^3.15.1",
+    "phaser": "^4.2.1",
     "pinia": "^4.1.0",
     "three": "^0.187.0",
     "vue": "^3.5.47"

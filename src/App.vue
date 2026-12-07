@@ -4,6 +4,7 @@ import BodyScene from './three/BodyScene.vue'
 import ExploreLevel from './levels/ExploreLevel.vue'
 import BuildLevel from './levels/BuildLevel.vue'
 import Finale from './levels/Finale.vue'
+import DiagnoseLevel from './levels/DiagnoseLevel.vue'
 import CursorTrail from './ui/CursorTrail.vue'
 import CreditsDialog from './ui/CreditsDialog.vue'
 import MuteButton from './ui/MuteButton.vue'
@@ -43,7 +44,7 @@ onUnmounted(() => window.removeEventListener('pointerup', firstGesture))
 // runs after the level's own "card closed → stop audio" watcher
 watch(selected, (id) => { if (!id && gestured) setTimeout(playIntro, 0) })
 
-const start = (level: 2 | 3) => game.setLevel(level)
+const start = (level: 1 | 2 | 3) => { finale.value = false; game.setLevel(level) }
 /** The body comes alive the first time Level 2 is finished; "Replay" brings it back. */
 const finale = ref(false)
 const onBuilt = () => { if (!game.finaleSeen) finale.value = true }
@@ -61,7 +62,8 @@ const onBuilt = () => { if (!game.finaleSeen) finale.value = true }
     </header>
     <template v-if="ready && !body.error.value">
       <ExploreLevel v-if="game.level === 1" @opened="vitals.read()" />
-      <BuildLevel v-else-if="game.level === 2" @complete="onBuilt" @replay="finale = true" />
+      <BuildLevel v-else-if="game.level === 2" @complete="onBuilt" @replay="finale = true" @next="start(3)" />
+      <DiagnoseLevel v-else-if="game.level === 3" @finale="finale = true" />
       <Finale v-if="finale" @close="finale = false" />
     </template>
     <VitalsMonitor v-if="ready && !body.error.value" :bpm="body.bpm.value" :context-pct="vitals.gauge.value.pct"
