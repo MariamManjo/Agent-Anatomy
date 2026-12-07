@@ -1,6 +1,7 @@
 // Level 3 tokens: organ snapshots in white glass circles, drifting over the dimmed body.
 // The scene only draws and reports picks; the round logic lives in DiagnoseLevel.vue.
 import * as Phaser from 'phaser'
+import { separate } from './separate'
 import type { OrganId } from '../../data/organs'
 
 export interface TokenSpec { id: OrganId; title: string; canvas: HTMLCanvasElement }
@@ -22,7 +23,7 @@ export class TriageScene extends Phaser.Scene {
 
   create() { this.bus.emit('ready') }
 
-  private radius() { return this.scale.width < 720 ? 40 : 56 }
+  private radius() { return this.scale.width < 480 ? 32 : this.scale.width < 720 ? 40 : 56 }
 
   private drawRing(g: Phaser.GameObjects.Graphics, r: number, color: number, width: number, alpha = 1) {
     g.clear()
@@ -106,6 +107,12 @@ export class TriageScene extends Phaser.Scene {
           if (dx < dy) { t.vx *= -1; b.x += b.x < z.x + z.w / 2 ? -dx : dx } else { t.vy *= -1; b.y += b.y < z.y + z.h / 2 ? -dy : dy }
         }
       }
+    }
+    // tokens never overlap: nudge pairs apart and swap their headings
+    const all = [...this.tokens.values()]
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+      const p = all[i], q = all[j]
+      if (separate(p.box, q.box, p.r + q.r + 26)) { [p.vx, q.vx] = [q.vx, p.vx]; [p.vy, q.vy] = [q.vy, p.vy] }
     }
   }
 }

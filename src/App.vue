@@ -80,12 +80,16 @@ const onBuilt = () => { if (!game.finaleSeen) finale.value = true }
 @media (max-width: 1000px) { .app__title { font-size: var(--fs-25); } }
 .app__stepper { grid-column: 2; }
 .app__mute { grid-column: 3; justify-self: end; }
-@media (max-width: 767px) { .app--build :deep(.monitor) { display: none; } }
+@media (max-width: 767px) { .app--build :deep(.monitor), .app--build :deep(.credits-btn) { display: none; } }
 /* the monitor stays lit above the dimmed room: its flatline is part of the show */
 .app--finale :deep(.monitor) { z-index: 8; }
 @media (max-width: 720px) {
   .app__header { left: 12px; right: 12px; grid-template-columns: 1fr auto; }
   .app__stepper { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
   .app__mute { grid-column: 2; }
+  /* an open organ card takes the lower screen: the monitor and corner buttons step aside */
+  .app:has([data-callout-anchor]) :deep(.monitor),
+  .app:has([data-callout-anchor]) :deep(.credits-btn),
+  .app:has([data-callout-anchor]) :deep(.layers) { display: none; }
 }
 </style>

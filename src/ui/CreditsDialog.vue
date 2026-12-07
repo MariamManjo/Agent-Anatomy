@@ -15,6 +15,7 @@ const dlg = ref<HTMLDialogElement | null>(null)
 
 <style scoped>
 .credits-btn { position: fixed; left: 28px; bottom: 24px; z-index: 5; }
+@media (max-width: 720px) { .credits-btn { left: 12px; } }
 .credits { border-radius: var(--radius-card); padding: 22px 24px; max-width: 440px; color: var(--ink); }
 .credits::backdrop { background: rgba(17, 19, 26, .25); }
 h2 { font-size: var(--fs-39); margin: 0 0 10px; line-height: 1; }

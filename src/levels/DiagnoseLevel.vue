@@ -35,6 +35,7 @@ const streak = ref(0)
 const best = ref(0)
 const correctCount = ref(0)
 const roundScore = ref(0)
+const choices = ref<{ id: OrganId; title: string }[]>([])
 const feedback = ref<{ ok: boolean; title: string; why: string; points: number } | null>(null)
 
 const chart = computed(() => round.value[index.value])
@@ -51,7 +52,7 @@ function pickTokens(answer: OrganId): TokenSpec[] {
   const others = available.filter((id) => id !== answer).sort(() => Math.random() - 0.5).slice(0, TOKENS - 1)
   return [answer, ...others].sort(() => Math.random() - 0.5)
     .filter((id) => canvases[id])
-    .map((id) => ({ id, title: organById(id).title, canvas: canvases[id]! }))
+    .map((id, i) => ({ id, title: `${i + 1} · ${organById(id).title}`, canvas: canvases[id]! }))
 }
 
 function updateAvoid() {
@@ -64,7 +65,9 @@ function showChart() {
   phase.value = 'chart'
   feedback.value = null
   msLeft.value = CHART_MS
-  scene?.setTokens(pickTokens(chart.value.answer))
+  const specs = pickTokens(chart.value.answer)
+  choices.value = specs.map(({ id }) => ({ id, title: organById(id).title }))
+  scene?.setTokens(specs)
   nextTick(updateAvoid)
   startedAt = performance.now()
   cancelAnimationFrame(raf)
@@ -129,9 +132,8 @@ function startRound() {
 const onKey = (e: KeyboardEvent) => {
   // number keys 1–5 pick a token, for keyboard players
   if (phase.value !== 'chart' || !/^[1-5]$/.test(e.key)) return
-  const ids = scene?.tokenIds() ?? []
-  const id = ids[Number(e.key) - 1]
-  if (id) answer(id)
+  const c = choices.value[Number(e.key) - 1]
+  if (c) answer(c.id)
 }
 
 onMounted(async () => {
@@ -194,7 +196,14 @@ onUnmounted(() => {
         <span class="chart__mark" aria-hidden="true">{{ feedback.ok ? '✓' : '×' }}</span>
         <span><b>{{ feedback.ok ? `${feedback.title} · +${feedback.points}` : feedback.title }}</b> {{ feedback.why }}</span>
       </p>
-      <p v-else class="chart__hint">Click the organ that treats it. Keys 1–5 work too.</p>
+      <template v-else>
+        <p class="chart__hint" id="chart-hint">Click the organ that treats it, or pick from the list.</p>
+        <ol class="chart__choices" aria-describedby="chart-hint">
+          <li v-for="(c, i) in choices" :key="c.id">
+            <button class="chart__choice" @click="answer(c.id)"><kbd>{{ i + 1 }}</kbd>{{ c.title }}</button>
+          </li>
+        </ol>
+      </template>
     </section>
 
     <Transition name="rise">
@@ -231,6 +240,10 @@ onUnmounted(() => {
 .chart__timer { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .chart__timer span { display: block; height: 100%; background: var(--vital); }
 .chart__hint { margin: 10px 0 0; font-size: var(--fs-13); color: var(--ink-muted); }
+.chart__choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.chart__choice { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-13); cursor: pointer; }
+.chart__choice:hover { border-color: var(--signal); color: var(--signal); }
+.chart__choice kbd { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: var(--studio); font-family: var(--font-mono); font-size: 10px; }
 .chart__feedback { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 0; font-size: var(--fs-13); line-height: 1.4; color: var(--ink-muted); }
 .chart__feedback b { color: var(--ink); font-weight: 600; margin-right: 4px; }
 .chart__mark { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 12px; }
@@ -251,6 +264,6 @@ onUnmounted(() => {
 .drop-leave-to { opacity: 0; }
 .rise-enter-active { transition: opacity .5s var(--ease-out), transform .5s var(--ease-out); }
 .rise-enter-from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); }
-@media (max-width: 720px) { .chart { top: 112px; } .chart__text { font-size: var(--fs-20); } }
+@media (max-width: 720px) { .chart { top: 132px; } .chart__text { font-size: var(--fs-20); } }
 @media (prefers-reduced-motion: reduce) { .drop-enter-active, .rise-enter-active { transition: opacity .3s; } .drop-enter-from, .rise-enter-from { transform: none; } .rise-enter-from { transform: translate(-50%, -50%); } }
 </style>

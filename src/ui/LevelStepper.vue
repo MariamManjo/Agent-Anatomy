@@ -43,17 +43,11 @@ const unlocked = (n: number) => n === 1 || (n === 2 && props.exploreDone) || (n 
 .stepper__btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: var(--radius-pill); }
 .stepper__n { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); font-family: var(--font-mono); font-size: 11px; }
 .stepper__step.is-current { background: var(--ink); color: var(--studio); }
-.stepper__step.is-current .stepper__btn { all: unset; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
-.stepper__btn:disabled { cursor: default; }
-.stepper__btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: var(--radius-pill); }
-.stepper__n { border-color: rgba(255,255,255,.3); }
+.stepper__step.is-current .stepper__n { border-color: rgba(255,255,255,.3); }
 .stepper__step.is-locked { color: var(--ink-muted); opacity: .6; }
 .stepper__lock { color: var(--ink-muted); }
 .stepper__step.is-ready { color: var(--signal); animation: ready 1.6s var(--ease-out) infinite; }
-.stepper__step.is-ready .stepper__btn { all: unset; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
-.stepper__btn:disabled { cursor: default; }
-.stepper__btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: var(--radius-pill); }
-.stepper__n { border-color: var(--signal); }
+.stepper__step.is-ready .stepper__n { border-color: var(--signal); }
 @keyframes ready { 0%, 100% { box-shadow: 0 0 0 0 rgba(74,51,245,.35); } 50% { box-shadow: 0 0 0 6px rgba(74,51,245,0); } }
 .pop-enter-active { transition: opacity .3s, transform .3s var(--ease-out); }
 .pop-enter-from { opacity: 0; transform: translateY(-6px) scale(.96); }

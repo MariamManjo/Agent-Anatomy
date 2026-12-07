@@ -20,5 +20,7 @@ function toggle(n: LayerName) {
 
 <style scoped>
 .layers { position: fixed; top: 74px; left: 28px; display: flex; gap: 6px; z-index: 5; flex-wrap: wrap; }
+/* phones: the stepper owns the top, so the toggles sit bottom-left above Credits */
+@media (max-width: 720px) { .layers { top: auto; bottom: 74px; left: 12px; max-width: 150px; } }
 .pill[aria-pressed="false"] { color: var(--ink-muted); background: transparent; border-style: dashed; }
 </style>
