@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useGameStore, STORAGE_KEY } from '../game'
 import { ORGANS } from '../../data/organs'
@@ -81,5 +81,13 @@ describe('seeFinale', () => {
     useGameStore().seeFinale()
     setActivePinia(createPinia())
     expect(useGameStore().finaleSeen).toBe(true)
+  })
+  it('keeps playing from memory when the browser blocks storage', () => {
+    const s = useGameStore()
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('blocked', 'SecurityError') })
+    expect(() => s.discover('heart')).not.toThrow()
+    expect(s.place('heart')).toBe(true)
+    expect(s.placed).toEqual(['heart'])
+    spy.mockRestore()
   })
 })

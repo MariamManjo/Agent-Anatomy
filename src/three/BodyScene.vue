@@ -6,6 +6,7 @@ import { ACESFilmicToneMapping } from 'three'
 import BodyModel from './BodyModel.vue'
 import LoadError from '../ui/LoadError.vue'
 import { body } from './bodyContext'
+import { hasWebGL2 } from './webgl'
 import { ref, watch } from 'vue'
 
 const controlsRef = ref<{ instance: any } | null>(null)
@@ -13,10 +14,7 @@ watch(() => controlsRef.value?.instance, (c) => { if (c) body.controls.value = c
 
 defineEmits<{ ready: [] }>()
 
-function hasWebGL() {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false }
-}
-const webgl = hasWebGL()
+const webgl = hasWebGL2()
 if (!webgl) body.error.value = 'webgl'
 </script>
 

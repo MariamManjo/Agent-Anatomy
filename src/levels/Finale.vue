@@ -77,6 +77,7 @@ function playFinale(): Promise<void> {
 }
 
 function close() {
+  game.seeFinale() // skipping counts: Build should still offer the next step
   reset()
   const cam = body.camera.value, ctl = body.controls.value
   if (cam && ctl) {
@@ -99,7 +100,7 @@ defineExpose({ playFinale })
       <div v-if="caption" class="finale__caption">
         <p id="finale-line" class="display finale__line">I’m alive. I’m an agent.</p>
         <p class="finale__sub">Ears hear the prompt · the brain thinks · the heart loops · the hands act · the voice answers</p>
-        <div class="finale__actions" :class="{ 'is-ready': done }">
+        <div class="finale__actions" :class="{ 'is-ready': done }" :inert="!done">
           <button class="pill" @click="playFinale()">↺ Replay</button>
           <button class="pill pill--primary" @click="close">Continue</button>
         </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, watch, onUnmounted } from 'vue'
 import { usePicking, select } from '../three/usePicking'
 import { useCameraFocus } from '../three/useCameraFocus'
 import { useOrganHighlight } from '../three/useOrganHighlight'
@@ -27,6 +27,8 @@ watch(selected, (id) => {
   audio.playVoice(id) // narration starts with the card
 })
 const replay = (id: string) => { audio.playVoice(id); emit('play', id) }
+// leaving the level closes the card, so it doesn't reappear (or keep talking) later
+onUnmounted(() => select(null))
 </script>
 
 <template>

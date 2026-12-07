@@ -43,7 +43,8 @@ export const useGameStore = defineStore('game', {
     buildCompleteFor: (s) => (available: readonly OrganId[]) => available.length > 0 && available.every((id) => s.placed.includes(id)),
   },
   actions: {
-    save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.$state)) },
+    /** Best effort: with storage blocked (private mode, full quota) the game keeps playing from memory. */
+    save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.$state)) } catch { /* not saved */ } },
     discover(id: OrganId) { if (!this.discovered.includes(id)) { this.discovered.push(id); this.save() } },
     place(id: OrganId): boolean {
       if (this.placed.includes(id)) return false

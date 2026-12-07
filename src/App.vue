@@ -68,12 +68,17 @@ const onBuilt = () => { if (!game.finaleSeen) finale.value = true }
     </template>
     <VitalsMonitor v-if="ready && !body.error.value" :bpm="body.bpm.value" :context-pct="vitals.gauge.value.pct"
       :compacting="vitals.compacting.value" :last-hook="lastHook" />
+    <p v-if="!ready && !body.error.value" class="glass app__loading" role="status"><span class="app__loading-dot" aria-hidden="true" />Loading the body…</p>
     <CreditsDialog />
   </div>
 </template>
 
 <style scoped>
 .app { position: relative; height: 100%; }
+.app__loading { position: fixed; left: 50%; bottom: 18vh; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 10px 18px; border-radius: var(--radius-pill); font-size: var(--fs-13); color: var(--ink); z-index: 5; }
+.app__loading-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); animation: loading-beat 1.1s ease-in-out infinite; }
+@keyframes loading-beat { 0%, 100% { transform: scale(.7); opacity: .5; } 40% { transform: scale(1.15); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .app__loading-dot { animation: none; } }
 .app__header { position: fixed; top: 22px; left: 28px; right: 28px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 28px; pointer-events: none; z-index: 5; }
 .app__header > * { pointer-events: auto; }
 .app__title { font-size: var(--fs-31); line-height: 1; margin: 0; white-space: nowrap; }

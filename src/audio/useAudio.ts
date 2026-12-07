@@ -13,36 +13,57 @@ export interface GameAudio {
   unlocked: Ref<boolean>
 }
 
+// A short silent MP3: playing it inside the first gesture unlocks each player for later
+// timer-started sounds, which Safari and iOS otherwise refuse on fresh elements.
+const SILENT = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq'
+const SFX_PLAYERS = 4
+
 export function createAudio(isMuted: () => boolean): GameAudio {
   const unlocked = ref(false)
   let voice: HTMLAudioElement | null = null
+  const sfx: HTMLAudioElement[] = []
   const loops = new Set<HTMLAudioElement>()
   const silent = () => !unlocked.value || isMuted()
 
   const stop = (a: HTMLAudioElement) => { a.pause(); a.currentTime = 0 }
+  const prime = () => {
+    const a = new Audio()
+    a.src = SILENT
+    Promise.resolve(a.play()).then(() => { if (a.src === SILENT) a.pause() }, () => {})
+    return a
+  }
 
   return {
     unlocked,
-    unlock() { unlocked.value = true },
+    unlock() {
+      if (unlocked.value) return
+      unlocked.value = true
+      voice = prime()
+      for (let i = 0; i < SFX_PLAYERS; i++) sfx.push(prime())
+    },
     async playVoice(name) {
       if (silent()) return
-      if (voice) stop(voice)
-      const a = new Audio(`/voice/${name}.mp3`)
-      voice = a
-      await a.play().catch(() => {})
+      const a = voice ?? (voice = new Audio())
+      stop(a)
+      a.loop = false
+      a.src = `/voice/${name}.mp3`
+      await Promise.resolve(a.play()).catch(() => {})
     },
     playSfx(name, opts = {}) {
       if (silent()) return
-      const a = new Audio(`/sounds/${name}.mp3`)
-      a.loop = !!opts.loop
-      a.volume = name === 'hook' ? 0.3 : name === 'heartbeat' ? 0.5 : 0.8
-      if (a.loop) loops.add(a)
-      a.play().catch(() => loops.delete(a))
+      // reuse an idle primed player; a loop keeps its player until stopAll
+      let a = sfx.find((x) => x.paused && !loops.has(x))
+      if (!a) { a = new Audio(); sfx.push(a) }
+      const el = a
+      el.src = `/sounds/${name}.mp3`
+      el.loop = !!opts.loop
+      el.volume = name === 'hook' ? 0.3 : name === 'heartbeat' ? 0.5 : 0.8
+      if (el.loop) loops.add(el)
+      Promise.resolve(el.play()).catch(() => loops.delete(el))
     },
     stopAll() {
       if (voice) stop(voice)
-      voice = null
-      for (const a of loops) stop(a)
+      for (const a of loops) { stop(a); a.loop = false }
       loops.clear()
     },
   }

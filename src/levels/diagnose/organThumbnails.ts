@@ -36,8 +36,19 @@ export async function renderOrganCanvases(
 
   const out: Partial<Record<OrganId, HTMLCanvasElement>> = {}
   for (const [id, obj] of Object.entries(meshes) as [OrganId, THREE.Object3D][]) {
-    if (!obj || id === 'skin') continue
+    if (!obj) continue
     const copy = obj.clone(true)
+    const owned: THREE.Material[] = []
+    if (id === 'skin') {
+      // the skin is a faint shell in the scene; alone it needs body to read as a figure
+      copy.traverse((o) => {
+        const m = o as THREE.Mesh
+        if (!m.isMesh) return
+        const mat = (m.material as THREE.MeshPhysicalMaterial).clone()
+        mat.opacity = 0.92; mat.transparent = true; mat.depthWrite = true
+        m.material = mat; owned.push(mat)
+      })
+    }
     copy.position.set(0, 0, 0); copy.rotation.set(0, 0, 0); copy.scale.setScalar(1)
     copy.traverse((o) => { if (CALLOUT.has(o.name) || (o as THREE.Sprite).isSprite) o.visible = false })
     copy.rotation.y = id === 'hands' || id === 'ears' ? 0 : -0.35 // a three-quarter view reads as 3D
@@ -67,6 +78,7 @@ export async function renderOrganCanvases(
     r.render(scene, cam)
     out[id] = cropToContent(r.domElement, big, size)
     scene.remove(copy)
+    owned.forEach((m) => m.dispose())
     await new Promise((res) => setTimeout(res, 0)) // let the page breathe between organs
   }
   pmrem.dispose(); r.dispose(); r.forceContextLoss()

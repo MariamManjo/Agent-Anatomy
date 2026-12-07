@@ -13,6 +13,7 @@ import type { SnapResult } from './build/snap'
 const emit = defineEmits<{ complete: []; replay: []; next: [] }>()
 const game = useGameStore()
 const audio = useAudio()
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 type Toast = { kind: 'snap' | 'wrong'; title: string; line: string; key: number }
 const toast = ref<Toast | null>(null)
@@ -43,8 +44,8 @@ onMounted(() => {
   // start from the full-body view whatever Explore left behind
   const cam = body.camera.value, ctl = body.controls.value
   if (cam && ctl) {
-    gsap.to(cam.position, { x: HOME.position.x, y: HOME.position.y, z: HOME.position.z, duration: 0.8, ease: 'power3.out', onUpdate: () => ctl.update() })
-    gsap.to(ctl.target, { x: HOME.target.x, y: HOME.target.y, z: HOME.target.z, duration: 0.8, ease: 'power3.out' })
+    gsap.to(cam.position, { x: HOME.position.x, y: HOME.position.y, z: HOME.position.z, duration: reduced ? 0 : 0.8, ease: 'power3.out', onUpdate: () => ctl.update() })
+    gsap.to(ctl.target, { x: HOME.target.x, y: HOME.target.y, z: HOME.target.z, duration: reduced ? 0 : 0.8, ease: 'power3.out' })
   }
   audio.playVoice('level-2')
 })

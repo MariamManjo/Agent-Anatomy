@@ -12,8 +12,9 @@ import { body } from '../three/bodyContext'
 import { HOME } from '../three/useCameraFocus'
 import { useSignalPulse } from '../three/useSignalPulse'
 import { useAudio } from '../audio/useAudio'
+import { tokenOrgans } from './diagnose/tokens'
 import { useGameStore } from '../stores/game'
-import { ORGAN_IDS, organById, type OrganId } from '../data/organs'
+import { organById, type OrganId } from '../data/organs'
 
 const emit = defineEmits<{ finale: [] }>()
 const game = useGameStore()
@@ -46,6 +47,7 @@ let scene: TriageScene | null = null
 let canvases: Partial<Record<OrganId, HTMLCanvasElement>> = {}
 let available: OrganId[] = []
 let raf = 0, startedAt = 0, nextTimer = 0
+let disposed = false // the player can leave while Phaser is still booting
 const startBpm = body.bpm.value
 
 function pickTokens(answer: OrganId): TokenSpec[] {
@@ -147,25 +149,28 @@ onMounted(async () => {
   window.addEventListener('resize', updateAvoid)
   audio.playVoice('level-3')
   try {
-    available = ORGAN_IDS.filter((id) => body.meshes.value[id] && id !== 'skin')
     const [mod, c] = await Promise.all([
       import('./diagnose/TriageScene'),
       renderOrganCanvases(body.renderer.value!, body.meshes.value as Partial<Record<OrganId, THREE.Object3D>>),
     ])
     canvases = c
-    available = available.filter((id) => canvases[id])
+    available = tokenOrgans(body.meshes.value, canvases)
+    if (disposed) return
     const made = await mod.createTriage(stage.value!)
+    if (disposed) { made.game.destroy(true); return }
     game3 = made.game; scene = made.scene
     if (import.meta.env.DEV) Object.assign(window, { __triage: scene, __thumbs: canvases })
     scene.bus.on('pick', (id: OrganId) => answer(id))
     startRound()
   } catch (e) {
+    if (disposed) return
     console.error(e)
     phase.value = 'error'
   }
 })
 
 onUnmounted(() => {
+  disposed = true
   cancelAnimationFrame(raf); clearTimeout(nextTimer)
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('resize', updateAvoid)
