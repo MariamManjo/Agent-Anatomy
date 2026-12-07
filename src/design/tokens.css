@@ -1,0 +1,53 @@
+/* Studio design system: see docs/superpowers/specs/2026-12-07-agent-anatomy-design.md */
+:root {
+  --studio-edge: #C9CDD6;
+  --studio: #F5F6F9;
+  --glass: rgba(255, 255, 255, .72);
+  --glass-blur: 14px;
+  --line: rgba(16, 18, 26, .12);
+  --ink: #11131A;
+  --ink-muted: #5A6070;
+  --signal: #4A33F5;
+  --on-signal: #FFFFFF;
+  --vital: #E5483A;
+
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-ui: "Inter Tight", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --fs-13: 13px; --fs-16: 16px; --fs-20: 20px; --fs-25: 25px; --fs-31: 31px; --fs-39: 39px; --fs-44: 44px; --fs-61: 61px;
+  --radius-card: 14px;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #app { margin: 0; height: 100%; }
+body {
+  overflow: hidden;
+  color: var(--ink);
+  font: 400 var(--fs-16)/1.6 var(--font-ui);
+  background: radial-gradient(ellipse 55% 65% at 50% 45%, var(--studio) 0%, var(--studio-edge) 75%);
+  -webkit-font-smoothing: antialiased;
+}
+.display { font-family: var(--font-display); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+code, .mono { font-family: var(--font-mono); font-size: .8125em; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+}
+.pill {
+  border-radius: var(--radius-pill);
+  padding: 5px 13px;
+  font-size: var(--fs-13);
+  font-weight: 500;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  cursor: pointer;
+}
+.pill--primary { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

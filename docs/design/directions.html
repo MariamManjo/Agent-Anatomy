@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Anatomy of an AI Agent: three visual directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&family=IBM+Plex+Sans:wght@400;500&family=IM+Fell+English:ital@0;1&family=Space+Grotesk:wght@400;600&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "IBM Plex Sans", sans-serif; background: #222; color: #eee; }
+  .intro { padding: 28px 32px 8px; max-width: 900px; }
+  .intro h1 { font-size: 20px; font-weight: 500; }
+  .intro p { color: #aaa; margin-top: 6px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 24px 32px 40px; }
+  .panel { position: relative; height: 640px; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
+  .panel header { padding: 22px 24px 0; position: relative; z-index: 2; }
+  .stage { flex: 1; position: relative; display: grid; place-items: center; }
+  .stage svg { height: 400px; overflow: visible; }
+  .notes { padding: 0 24px 22px; font-size: 13px; line-height: 1.5; position: relative; z-index: 2; }
+  .swatches { display: flex; gap: 6px; margin-bottom: 10px; }
+  .swatches i { width: 26px; height: 26px; border-radius: 50%; display: block; border: 1px solid rgba(255,255,255,.2); }
+  .label { font-size: 12px; opacity: .7; margin-top: 4px; }
+
+  /* Thermal */
+  .thermal { background: radial-gradient(ellipse at 50% 45%, #2b0d5c 0%, #10052a 70%); color: #fff2c9; }
+  .thermal h2 { font-family: "Unbounded"; font-weight: 800; font-size: 30px; line-height: 1; letter-spacing: -.02em;
+    background: linear-gradient(90deg,#ffe14d,#ff7a00,#e0218a); -webkit-background-clip: text; color: transparent; }
+  .thermal .body-heat { filter: blur(6px); }
+  .thermal .heart { animation: beat 1s infinite; transform-origin: 108px 150px; }
+  .thermal .scan { position:absolute; inset:0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 4px); pointer-events:none; }
+  .thermal .scale { position:absolute; right: 18px; top: 120px; width: 10px; height: 260px; border-radius: 5px;
+    background: linear-gradient(#fffbe8,#ffe14d,#ff7a00,#e0218a,#6a1b9a,#1a0b3b); }
+  .thermal .card { position:absolute; left: 22px; top: 300px; width: 170px; padding: 12px; border: 1px solid #ff7a00;
+    background: rgba(16,5,42,.85); font-size: 12px; border-radius: 4px; z-index: 3; }
+  .thermal .card b { font-family: "Unbounded"; font-size: 13px; color: #ffe14d; display:block; margin-bottom: 4px; }
+
+  /* Atlas */
+  .atlas { background: #f0d6cc; color: #5a0c1c; }
+  .atlas h2 { font-family: "IM Fell English"; font-style: italic; font-size: 36px; line-height: 1; font-weight: 400; }
+  .atlas .notes, .atlas .label { font-family: "Space Grotesk"; }
+  .atlas .ink { stroke: #5a0c1c; }
+  .atlas .circuit { stroke: #00c8e6; filter: drop-shadow(0 0 6px #00e5ff); stroke-dasharray: 6 8; animation: flow 1.2s linear infinite; }
+  .atlas .heart { animation: beat 1s infinite; transform-origin: 108px 150px; }
+  .atlas .hatch { position:absolute; inset:0; opacity:.12; background: repeating-linear-gradient(45deg,#5a0c1c 0 1px,transparent 1px 7px); pointer-events:none; }
+  .atlas .tag { position:absolute; font-family: "IM Fell English"; font-style: italic; font-size: 15px; }
+
+  /* Riso */
+  .riso { background: #fbfaf7; color: #0078bf; }
+  .riso h2 { font-family: "Bricolage Grotesque"; font-weight: 800; font-size: 44px; line-height: .9; letter-spacing: -.03em; color: #ff48b0;
+    text-shadow: 3px 2px 0 #0078bf; mix-blend-mode: multiply; }
+  .riso .notes, .riso .label { font-family: "Bricolage Grotesque"; color: #1b2a6b; }
+  .riso .pink { fill: #ff48b0; mix-blend-mode: multiply; }
+  .riso .blue { fill: #0078bf; mix-blend-mode: multiply; transform: translate(6px, 4px); }
+  .riso .dots { position:absolute; inset:0; background-image: radial-gradient(#ff48b0 1.2px, transparent 1.3px); background-size: 9px 9px; opacity:.25; pointer-events:none; }
+  .riso .heart { animation: beat 1s infinite; transform-origin: 108px 150px; }
+  .riso .sticker { position:absolute; right: 26px; top: 170px; background:#ffe800; color:#1b2a6b; font-family:"Bricolage Grotesque"; font-weight:800;
+    padding: 8px 12px; transform: rotate(8deg); font-size: 15px; mix-blend-mode: multiply; }
+
+  @keyframes beat { 0%,100% { transform: scale(1) } 12% { transform: scale(1.18) } 24% { transform: scale(1) } 36% { transform: scale(1.1) } }
+  @keyframes flow { to { stroke-dashoffset: -28 } }
+  @keyframes breathe { 0%,100% { transform: scaleX(1) } 50% { transform: scaleX(1.08) } }
+  .lungs { animation: breathe 4s ease-in-out infinite; transform-origin: 108px 150px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Anatomy of an AI Agent: three visual directions</h1>
+  <p>Quick static sketches to react to, not the real game. Each one shows the hero body, the heart beating, the lungs breathing and one organ card.</p>
+</div>
+
+<div class="grid">
+  <!-- A: Thermal -->
+  <section class="panel thermal">
+    <header>
+      <h2>Heat<br>signature</h2>
+      <div class="label">A. Thermal camera. The busiest organ glows white-hot.</div>
+    </header>
+    <div class="stage">
+      <div class="scan"></div><div class="scale"></div>
+      <svg viewBox="0 0 216 420">
+        <g class="body-heat">
+          <ellipse cx="108" cy="50" rx="34" ry="40" fill="#e0218a"/>
+          <rect x="62" y="96" width="92" height="150" rx="40" fill="#6a1b9a"/>
+          <rect x="30" y="104" width="24" height="150" rx="12" fill="#6a1b9a"/>
+          <rect x="162" y="104" width="24" height="150" rx="12" fill="#6a1b9a"/>
+          <rect x="70" y="240" width="30" height="170" rx="14" fill="#3b0f78"/>
+          <rect x="116" y="240" width="30" height="170" rx="14" fill="#3b0f78"/>
+          <g class="lungs"><ellipse cx="88" cy="150" rx="18" ry="30" fill="#ff7a00"/><ellipse cx="128" cy="150" rx="18" ry="30" fill="#ff7a00"/></g>
+          <circle cx="108" cy="46" r="20" fill="#ffe14d"/>
+        </g>
+        <circle class="heart" cx="108" cy="150" r="13" fill="#fffbe8"/>
+        <circle cx="96" cy="44" r="4" fill="#fffbe8"/><circle cx="120" cy="44" r="4" fill="#fffbe8"/>
+      </svg>
+      <div class="card"><b>Heart: the agent loop</b>Think, act, check, repeat. Every beat is one turn of Claude Code at work.</div>
+    </div>
+    <div class="notes">
+      <div class="swatches"><i style="background:#1a0b3b"></i><i style="background:#6a1b9a"></i><i style="background:#e0218a"></i><i style="background:#ff7a00"></i><i style="background:#ffe14d"></i><i style="background:#fffbe8"></i></div>
+      Type: Unbounded (display), IBM Plex Sans (body). Heat means "in use": the cursor trail is warmth, a full context window turns the lungs red-hot, a fired hook sends a white flash down the nerves.
+    </div>
+  </section>
+
+  <!-- B: Atlas -->
+  <section class="panel atlas">
+    <header>
+      <h2>The living atlas</h2>
+      <div class="label">B. A 1600s anatomy engraving, wired up with electric circuits.</div>
+    </header>
+    <div class="stage">
+      <div class="hatch"></div>
+      <svg viewBox="0 0 216 420" fill="none" stroke-width="2">
+        <g class="ink">
+          <ellipse cx="108" cy="50" rx="34" ry="40"/>
+          <path d="M70 96 Q108 86 146 96 L156 240 Q108 256 60 240 Z"/>
+          <path d="M62 104 L36 250 M154 104 L180 250"/>
+          <path d="M80 248 L78 410 M136 248 L138 410"/>
+          <g class="lungs"><ellipse cx="88" cy="150" rx="18" ry="30"/><ellipse cx="128" cy="150" rx="18" ry="30"/></g>
+        </g>
+        <path class="circuit" d="M108 60 V150 M108 150 H40 M108 150 H176 M108 150 V240 L80 300 M108 240 L136 300" stroke-width="2.5"/>
+        <path class="heart" d="M108 162 C88 148 92 132 104 138 L108 142 L112 138 C124 132 128 148 108 162 Z" fill="#9e1030" stroke="#5a0c1c"/>
+        <circle cx="96" cy="44" r="5" fill="#00c8e6"/><circle cx="120" cy="44" r="5" fill="#00c8e6"/>
+      </svg>
+      <span class="tag" style="left:24px;top:150px">Cor. the loop</span>
+      <span class="tag" style="right:24px;top:90px">Cerebrum. the model</span>
+    </div>
+    <div class="notes">
+      <div class="swatches"><i style="background:#f0d6cc"></i><i style="background:#5a0c1c"></i><i style="background:#9e1030"></i><i style="background:#00c8e6"></i><i style="background:#1d1d1f"></i></div>
+      Type: IM Fell English (period engraving italics), Space Grotesk (UI). Old meets new: hand-engraved organs with glowing data running through them. Feels like a museum exhibit.
+    </div>
+  </section>
+
+  <!-- C: Riso -->
+  <section class="panel riso">
+    <header>
+      <h2>Guts &amp; bolts</h2>
+      <div class="label">C. Risograph print. Two inks overprinted, slightly misaligned.</div>
+    </header>
+    <div class="stage">
+      <div class="dots"></div>
+      <svg viewBox="0 0 216 420">
+        <g class="blue">
+          <ellipse cx="108" cy="50" rx="34" ry="40"/>
+          <rect x="62" y="96" width="92" height="150" rx="40"/>
+          <rect x="30" y="104" width="24" height="150" rx="12"/><rect x="162" y="104" width="24" height="150" rx="12"/>
+          <rect x="70" y="240" width="30" height="170" rx="14"/><rect x="116" y="240" width="30" height="170" rx="14"/>
+        </g>
+        <g class="lungs"><ellipse class="pink" cx="88" cy="150" rx="18" ry="30"/><ellipse class="pink" cx="128" cy="150" rx="18" ry="30"/></g>
+        <circle class="pink" cx="108" cy="46" r="22"/>
+        <circle class="heart" cx="108" cy="152" r="14" fill="#ffe800" style="mix-blend-mode:multiply"/>
+        <circle cx="96" cy="44" r="5" fill="#fff"/><circle cx="120" cy="44" r="5" fill="#fff"/>
+      </svg>
+      <div class="sticker">Tap my brain!</div>
+    </div>
+    <div class="notes">
+      <div class="swatches"><i style="background:#fbfaf7"></i><i style="background:#ff48b0"></i><i style="background:#0078bf"></i><i style="background:#ffe800"></i><i style="background:#1b2a6b"></i></div>
+      Type: Bricolage Grotesque, heavy and squashy. Loud, friendly and a bit silly, like a zine. The most welcoming for non-technical players, the least "techy".
+    </div>
+  </section>
+</div>
+</body>
+</html>

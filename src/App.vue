@@ -1,0 +1,76 @@
+<script setup lang="ts">
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import BodyScene from './three/BodyScene.vue'
+import ExploreLevel from './levels/ExploreLevel.vue'
+import CursorTrail from './ui/CursorTrail.vue'
+import CreditsDialog from './ui/CreditsDialog.vue'
+import MuteButton from './ui/MuteButton.vue'
+import VitalsMonitor from './ui/VitalsMonitor.vue'
+import LevelStepper from './ui/LevelStepper.vue'
+import { body } from './three/bodyContext'
+import { selected } from './three/usePicking'
+import { useVitals } from './three/useVitals'
+import { useAmbientHooks } from './three/useAmbientHooks'
+import { useAudio } from './audio/useAudio'
+import { useGameStore } from './stores/game'
+import { ORGAN_IDS } from './data/organs'
+
+const ready = ref(false)
+const game = useGameStore()
+const audio = useAudio()
+const vitals = useVitals()
+const { lastHook } = useAmbientHooks()
+
+/** organs this body actually has (muscles need a second archive) */
+const available = computed(() => ORGAN_IDS.filter((id) => body.meshes.value[id]))
+const discoveredHere = computed(() => game.discovered.filter((id) => available.value.includes(id)).length)
+const exploreDone = computed(() => game.exploreCompleteFor(available.value))
+
+// Level 1 intro: once, after the first click. If that click opened a card, wait until it closes.
+let gestured = false
+let introPending = true
+const playIntro = () => {
+  if (!introPending || game.level !== 1 || selected.value) return
+  introPending = false
+  audio.playVoice('level-1')
+}
+const firstGesture = () => { gestured = true; window.removeEventListener('pointerup', firstGesture); setTimeout(playIntro, 120) }
+onMounted(() => window.addEventListener('pointerup', firstGesture))
+onUnmounted(() => window.removeEventListener('pointerup', firstGesture))
+// runs after the level's own "card closed → stop audio" watcher
+watch(selected, (id) => { if (!id && gestured) setTimeout(playIntro, 0) })
+
+const start = (level: 2 | 3) => game.setLevel(level)
+</script>
+
+<template>
+  <div class="app">
+    <BodyScene @ready="ready = true" />
+    <CursorTrail />
+    <header class="app__header">
+      <h1 class="display app__title">Anatomy of an AI agent</h1>
+      <LevelStepper v-if="ready" class="app__stepper" :level="game.level" :discovered="discoveredHere" :available="available.length"
+        :explore-done="exploreDone" :build-done="game.buildDone" @start="start" />
+      <MuteButton class="app__mute" />
+    </header>
+    <ExploreLevel v-if="ready && !body.error.value" @opened="vitals.read()" />
+    <VitalsMonitor v-if="ready && !body.error.value" :bpm="body.bpm.value" :context-pct="vitals.gauge.value.pct"
+      :compacting="vitals.compacting.value" :last-hook="lastHook" />
+    <CreditsDialog />
+  </div>
+</template>
+
+<style scoped>
+.app { position: relative; height: 100%; }
+.app__header { position: fixed; top: 22px; left: 28px; right: 28px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 28px; pointer-events: none; z-index: 5; }
+.app__header > * { pointer-events: auto; }
+.app__title { font-size: var(--fs-31); line-height: 1; margin: 0; white-space: nowrap; }
+@media (max-width: 1000px) { .app__title { font-size: var(--fs-25); } }
+.app__stepper { grid-column: 2; }
+.app__mute { grid-column: 3; justify-self: end; }
+@media (max-width: 720px) {
+  .app__header { left: 12px; right: 12px; grid-template-columns: 1fr auto; }
+  .app__stepper { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+  .app__mute { grid-column: 2; }
+}
+</style>
