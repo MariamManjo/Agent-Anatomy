@@ -104,6 +104,7 @@ defineExpose({ playFinale })
           <button class="pill" @click="playFinale()">↺ Replay</button>
           <button class="pill pill--primary" @click="close">Continue</button>
         </div>
+        <p class="finale__credit">Anatomy: BodyParts3D © DBCLS, CC BY 4.0 · Voice and sound: ElevenLabs</p>
       </div>
     </Transition>
   </div>
@@ -117,6 +118,7 @@ defineExpose({ playFinale })
 .finale__sub { margin: 0; max-width: 560px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; color: rgba(255, 255, 255, .7); }
 .finale__actions { display: flex; gap: 8px; margin-top: 8px; opacity: .001; transition: opacity .4s; }
 .finale__actions.is-ready { opacity: 1; }
+.finale__credit { margin: 4px 0 0; font-size: 10px; letter-spacing: .04em; color: rgba(255, 255, 255, .5); }
 .rise-enter-active { transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
 .rise-enter-from { opacity: 0; transform: translateY(14px); }
 @media (max-width: 720px) { .finale__line { font-size: var(--fs-39); } }

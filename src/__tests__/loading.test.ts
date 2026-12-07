@@ -14,7 +14,7 @@ vi.mock('../three/useAmbientHooks', async () => {
   return { useAmbientHooks: () => ({ lastHook: ref(null) }) }
 })
 
-const stubs = { BodyScene: true, CursorTrail: true, MuteButton: true, CreditsDialog: true, VitalsMonitor: true, LevelStepper: true }
+const stubs = { BodyScene: true, CursorTrail: true, MuteButton: true, VitalsMonitor: true, LevelStepper: true }
 
 beforeEach(() => { setActivePinia(createPinia()); body.error.value = null; body.ready.value = false })
 

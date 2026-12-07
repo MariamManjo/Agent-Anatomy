@@ -6,7 +6,6 @@ import BuildLevel from './levels/BuildLevel.vue'
 import Finale from './levels/Finale.vue'
 import DiagnoseLevel from './levels/DiagnoseLevel.vue'
 import CursorTrail from './ui/CursorTrail.vue'
-import CreditsDialog from './ui/CreditsDialog.vue'
 import MuteButton from './ui/MuteButton.vue'
 import VitalsMonitor from './ui/VitalsMonitor.vue'
 import LevelStepper from './ui/LevelStepper.vue'
@@ -69,7 +68,6 @@ const onBuilt = () => { if (!game.finaleSeen) finale.value = true }
     <VitalsMonitor v-if="ready && !body.error.value" :bpm="body.bpm.value" :context-pct="vitals.gauge.value.pct"
       :compacting="vitals.compacting.value" :last-hook="lastHook" />
     <p v-if="!ready && !body.error.value" class="glass app__loading" role="status"><span class="app__loading-dot" aria-hidden="true" />Loading the body…</p>
-    <CreditsDialog />
   </div>
 </template>
 
@@ -85,7 +83,7 @@ const onBuilt = () => { if (!game.finaleSeen) finale.value = true }
 @media (max-width: 1000px) { .app__title { font-size: var(--fs-25); } }
 .app__stepper { grid-column: 2; }
 .app__mute { grid-column: 3; justify-self: end; }
-@media (max-width: 767px) { .app--build :deep(.monitor), .app--build :deep(.credits-btn) { display: none; } }
+@media (max-width: 767px) { .app--build :deep(.monitor) { display: none; } }
 /* the monitor stays lit above the dimmed room: its flatline is part of the show */
 .app--finale :deep(.monitor) { z-index: 8; }
 @media (max-width: 720px) {
@@ -94,7 +92,6 @@ const onBuilt = () => { if (!game.finaleSeen) finale.value = true }
   .app__mute { grid-column: 2; }
   /* an open organ card takes the lower screen: the monitor and corner buttons step aside */
   .app:has([data-callout-anchor]) :deep(.monitor),
-  .app:has([data-callout-anchor]) :deep(.credits-btn),
   .app:has([data-callout-anchor]) :deep(.layers) { display: none; }
 }
 </style>
